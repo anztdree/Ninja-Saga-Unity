@@ -1,43 +1,60 @@
-# Rencana Kerja — APK Unity Ninja Saga 100% Local Standalone
+# Rencana Kerja — APK Unity Ninja Saga 100% Local Standalone (revisi 2026-12-31)
 
 Tujuan tunggal: **SATU APK Unity** yang berdiri sendiri (tanpa app eksternal, tanpa download, tanpa server online).
 
-## Status: 2 jalur, 1 blocker
+## Komponen yang sudah ada di tangan (semua terverifikasi)
 
-### Jalur B — REBUILD DARI SOURCE (utama, paling bersih)
-Jika file "Unity Assets" = project Unity:
-1. Buka project di Unity 6000.6.5f1.
-2. Tanam semua konten game ke dalam APK:
-   - file JS + asset game → `Assets/StreamingAssets/` (ikut tercompile ke dalam APK).
-   - copy first-run dari StreamingAssets → `persistentDataPath` (client sudah punya logika path ini).
-3. Hilangkan ketergantungan server online:
-   - opsi 1: tanam server Node (libnode + payload) ke dalam APK Unity (plugin Android + service) — client tetap bicara ke 127.0.0.1;
-   - opsi 2: client sudah punya Jint (JS engine) — kalau semua logika bisa berjalan lokal, server hanya perlu menyajikan data → ganti dengan C# lokal.
-4. Build APK → satu file, sign, selesai.
+| Komponen | Isi | Status |
+|---|---|---|
+| APK Unity v1.0 (`com.ninja.local`) | Engine: Unity 6000.6.5f1 + Jint JS + renderer UI JSON + loader manifest | ✅ repo |
+| Pack "Unity Assets" (ZIP 1,2 GB) | `files/` tree: assets 243 MB + ui 1,1 GB + manifest hash | ✅ Drive (terbuka) |
+| APK CoreUpdate 0.5 | Server Node offline + payload 513 MB (server 37 MB, db 31 MB, SWF 492 MB) | ✅ MediaFire (payload sudah didecrypt) |
+| NinjaSaga-Community-Release (2 GB) | Server "Genjutsu" PHP+Node untuk client Flash + dokumentasi | ✅ Drive |
 
-### Jalur A — GABUNG APK TANPA SOURCE (fallback, tanpa Unity project)
-1. `apktool d` APK Unity v1.0.
-2. Masukkan dari app 0.5: `libnode.so` + `libnodebridge.so` + `libdecrypt.so` (arm64 + armv7), `payload.bin`, smali bootstrap Node (pertahankan nama kelas `com.theforgotten.niggasange.*` — nama itu melekat pada simbol JNI `Java_com_theforgotten_niggasange_*`).
-3. Mulai server Node SEBELUM UnityPlayerActivity render (splash/boot service, port 8080/3001).
-4. Arahkan client Unity ke 127.0.0.1 (perlu verifikasi mekanisme konfigurasinya — lihat "pertanyaan terbuka").
-5. Build ulang dengan apktool, sign dengan kunci sendiri.
-6. Risiko: mixed-smali, startup race, signature check (jika ada), upgrade client sulit.
+Yang belum: **tidak ada source project Unity** (file "Unity Assets" ternyata pack konten, bukan project). Semua kerja dilakukan lewat **repackaging APK** (apktool) — tidak butuh source.
 
-## Yang masih harus dijawab (RE client Unity)
-- [ ] Dump string literal metadata v108 yang benar (header format baru — scanner struktural, bukan Il2CppDumper lama).
-- [ ] Client Unity bicara protokol apa persisnya ke 127.0.0.1:3000 — socket.io 0.9? AMF? HTTP?
-- [ ] Dari mana client mengundudh JS game (skills/*.js dll): persistentDataPath / StreamingAssets / HTTP dari server?
-- [ ] Apakah client bisa diarahkan ke 127.0.0.1 tanpa patch (ada settings/config), atau harus di-patch (perlu source / hex edit IL2CPP).
+## Arsitektur target (satu APK)
 
-## Langkah berikutnya (urutan)
-1. **UNLOCK file "Unity Assets"** (ubah sharing Google Drive → "Anyone with the link") — tanpa ini jalur B mati.
-2. Analisis isi "Unity Assets" (apakah project Unity atau hanya asset pack).
-3. RE client Unity: dump literal v108 + (jika perlu) Il2CppDumper yang support metadata 108 / custom dump dari global-metadata.
-4. Uji hipotesis: jalankan server offline Node (dari payload) di PC/laptop, arahkan client ke IP lokal — buktikan kombinasi client Unity + server offline bekerja.
-5. Pilih jalur B (jika source ada) atau A (fallback), eksekusi, build, uji di device Android.
-6. Simpan hasil build di GitHub Releases repo ini (APK > 100 MB tidak bisa lewat git biasa).
+```
+┌─────────────────── SATU APK ───────────────────────────┐
+│ classes.dex                                            │
+│  ├─ Boot: salin assets/files/** → persistentDataPath   │
+│  ├─ Boot: jalankan Node (libnode) → 127.0.0.1:8080     │
+│  └─ UnityPlayerActivity (client Unity)                 │
+│ lib/: libunity, libil2cpp, libjint… + libnode + bridge │
+│ assets/: data.unity3d (engine) + files/ (pack 1,3 GB)  │
+│          + payload server (offline/server + data)      │
+└────────────────────────────────────────────────────────┘
+   client Unity ⇄ 127.0.0.1 (AMF data + konten files/) — tanpa internet
+```
 
-## Catatan teknis penting
-- Sandbox agen: 2 CPU / 8 GB RAM / ~8 GB disk — cukup untuk analisis & git, **tidak** untuk build Unity. Build dilakukan user di PC, atau CI (GitHub Actions + game-ci) jika nanti perlu.
-- Semua temuan teknis ada di `tmp/ANALISIS-2026-12-31.md`.
-- Workspace agen: folder `tmp/` di repo ini (sesuai kesepakatan).
+## Langkah eksekusi
+
+**Fase 1 — RE client Unity (jawab 3 pertanyaan):**
+1. Protokol & port: client Unity ke 127.0.0.1 mana persisnya (3000? 8080? AMF? socket.io?) — dump literal metadata v108 (scanner struktural) + sniff lalu lintas di emulator.
+2. Sumber logika JS (`skills/*.js`, `rig/*.js`): dari `data.unity3d` atau dari server? (bongkar data.unity3d dengan UnityPy)
+3. Path konten: apakah client baca `<persistentDataPath>/files/…` (zip pack root bernama `files/` → indikasi kuat) dan apakah ada fallback StreamingAssets.
+
+**Fase 2 — Uji kombinasi (buktikan dulu, baru bangun):**
+4. Jalankan server offline Node (payload 0.5) di PC/laptop; arahkan client Unity (APK asli) ke IP lokal (via konfigurasi/patch) → pastikan bisa login, pilih karakter, battle.
+5. Jika client Unity ternyata tidak kompatibel dengan server 0.5 (protokol beda), evaluasi: server dari Community-Release (Genjutsu pvp-server port 3000 — port 3000 di string client mengarah ke sini!) atau adapter kecil Node.
+
+**Fase 3 — Bangun satu APK (jalur A, tanpa source):**
+6. `apktool d` APK Unity v1.0.
+7. Tambahkan ke `assets/`: pack `files/` (1,3 GB) + payload server ter-decrypt (`offline/` ~560 MB) — opsi kompres: simpan sebagai 2 file zip di assets, diekstrak first-run (hemat APK & cepat).
+8. Suntik: `libnode.so` + `libnodebridge.so` + smali bootstrap (pertahankan nama kelas `com.theforgotten.niggasange.*` — simbol JNI melekat) + smali/copier first-run + urutan boot: salin file → start Node → baru Unity render.
+9. Samakan port (env `NSO_HTTP_PORT`, `pvp_lan_port`, atau patch client) agar client ⇄ server nyambung tanpa patch tambahan.
+10. Build apktool, **sign dengan kunci sendiri**, uji di device/emulator (install bersih = tidak boleh minta apa pun dari luar).
+11. Publish hasil di **GitHub Releases** repo ini (APK > 100 MB tidak bisa lewat git biasa).
+
+## Risiko & mitigasi
+- Startup race (Node belum siap saat client connect) → splash "Menyiapkan server…" + retry connect di boot Unity; server start sinkron di Java sebelum activity.
+- Ukuran APK besar (~2 GB) → pertimbangkan split ABI (arm64 saja = −80 MB lib) dan zip+ekstrak first-run.
+- Tamper check client (jika ada) → dites saat fase 2; kalau ada, hanya bisa dijawab lewat RE IL2CPP.
+- Versi metadata v108 → parser literal custom sudah dimulai (header layout baru; scanner struktural dijalankan di fase 1).
+
+## Urutan tugas berikutnya
+1. Dump literal metadata v108 (scanner struktural) → jawab port/protokol/path.
+2. Bongkar `data.unity3d` (UnityPy) → cari bundle JS game.
+3. Uji server 0.5 di PC + client Unity → bukti konsep.
+4. Bangun APK gabungan (fase 3) → sign → uji install bersih.
