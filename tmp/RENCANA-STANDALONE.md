@@ -58,3 +58,13 @@ Yang belum: **tidak ada source project Unity** (file "Unity Assets" ternyata pac
 2. Bongkar `data.unity3d` (UnityPy) → cari bundle JS game.
 3. Uji server 0.5 di PC + client Unity → bukti konsep.
 4. Bangun APK gabungan (fase 3) → sign → uji install bersih.
+
+## UPDATE 2026-12-31 (sesi 4): tanpa PC + bukti backend + toolchain siap
+
+- **User tidak punya PC** → SEMUA dikerjakan di sandbox agent (analisis, patch, repackage, sign); user hanya uji APK jadi di HP via GitHub Releases. Langkah "uji di PC" diganti "uji di sandbox".
+- **Backend TERBUKTI jalan**: payload 0.5 `offline/server/index.js` boot sukses di sandbox (Node v24, port 127.0.0.1:8080): `/` 200, `/api/account/current` 200, `/amf` 200, varian ninjasage, 368 token mapping. (php-cgi.exe hanya untuk web panel Windows — tidak dibutuhkan.)
+- **Toolchain sandbox siap**: apktool 3.0.3 (work/tools/apktool.jar), uber-apk-signer 1.3.0 (v1+v2+v3), Node v24, Java 21.
+- `ws.ninjasage.id` masih hidup (403 via Cloudflare untuk request polos) → user kemungkinan selama ini main online; target offline tetap sama.
+- Literal blob ternyata terurut ALFABETIS (membantu patching literal: posisi mudah diprediksi); config keys WebSocket: `ws_host/ws_port/ws_url/ws_urls`.
+- Fallback koordinat: strategi ServerUrl = patch literal `https://ws.ninjasage.id` → `http://127.0.0.1:8080/` (sama panjang 23: gunakan `http://127.0.0.1:8080/` + karakter harmless) ATAU pakai mekanisme IsLocalServer bila ketemu. Server Node kita kontrol penuh → bisa terima path apa pun.
+- Build toolchain jar disimpan di work/tools/ (bukan repo; bisa diunduh ulang).
