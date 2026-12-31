@@ -68,3 +68,22 @@ Yang belum: **tidak ada source project Unity** (file "Unity Assets" ternyata pac
 - Literal blob ternyata terurut ALFABETIS (membantu patching literal: posisi mudah diprediksi); config keys WebSocket: `ws_host/ws_port/ws_url/ws_urls`.
 - Fallback koordinat: strategi ServerUrl = patch literal `https://ws.ninjasage.id` → `http://127.0.0.1:8080/` (sama panjang 23: gunakan `http://127.0.0.1:8080/` + karakter harmless) ATAU pakai mekanisme IsLocalServer bila ketemu. Server Node kita kontrol penuh → bisa terima path apa pun.
 - Build toolchain jar disimpan di work/tools/ (bukan repo; bisa diunduh ulang).
+
+## BUILD v0.1 — 2027-01-01 (eksekusi jalur A)
+
+Komposisi APK gabungan yang dibangun:
+- Base: `Ninja Local Unity_v1.0.apk` (com.ninja.local, Unity 6000.6.5f1, IL2CPP) — tidak tersentuh logikanya.
+- `assets/nso_files.zip` (1,29 GB): pack konten files/ (assets+ui+il2cpp) — diekstrak first-run ke getExternalFilesDir(null) → .../Android/data/com.ninja.local/files/files/{assets,ui,il2cpp}.
+- `assets/nso_offline.zip` (21 MB): offline/server (Node) + offline/data (ninjasaga.db) + variant.txt → diekstrak ke getFilesDir().
+- `lib/{arm64-v8a,armeabi-v7a}/libnode.so + libnodebridge.so`: runtime Node.js dari app 0.5.
+- `classes2.dex` (6,7 KB): `com.ninja.local.NSOBoot` (extract → DB copy → boot JS → NodeBridge.startNode → wait server) + `com.theforgotten.niggasange.NodeBridge` (replika persis kelas JNI 0.5; nama harus sama untuk simbol JNI).
+- Injeksi smali: `UnityPlayerGameActivity.onCreate` → invoke-static NSOBoot.onActivityCreate (boot paralel dengan init Unity, tanpa blokir main thread).
+- Manifest: + android:usesCleartextTraffic="true" (wajib agar http://127.0.0.1 tidak diblok).
+- Patch literal metadata (sama panjang, 23 char): `https://ws.ninjasage.id` → `http://127.0.0.1:8080//` di (1) metadata APK, (2) metadata pack il2cpp (konsisten).
+- Patch server index.js: normalisasi `//` di pathname + route fallback file pack (`/...` → NSO_ROOT/files/...) supaya client bisa ambil konten dari server lokal bila lokasi cache meleset.
+- Boot JS (dibuat runtime): NSO_ROOT/NSO_CLIENT=ninjasage/NSO_HTTP_PORT=8080/NSO_DATA_DIR=filesDir/data/NSO_DB=filesDir/data/ninjasaga.db + chdir(offline/server) + require('./index.js') — pola identik app 0.5.
+- DB: offline/data/ninjasaga.db → filesDir/data/ninjasaga.db (writable; settings.json juga di sana).
+
+Alur boot di device: onCreate → thread nso-boot → [first run] unzip 2 asset → copy DB → tulis __android_boot.js → startNode({"node", bootJs}) → poll http://127.0.0.1:8080/ (maks 90s). Unity init berjalan paralel.
+
+Rencana rilis: sign (uber-apk-signer v1+v2+v3) → GitHub Release `NinjaSaga-Standalone-v0.1` di repo. User uji di HP: install bersih, buka, lihat log/logcat tag NSOBoot bila perlu, laporkan: splash → login → pilih karakter → masuk dunia.
