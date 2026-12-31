@@ -87,3 +87,17 @@ Komposisi APK gabungan yang dibangun:
 Alur boot di device: onCreate → thread nso-boot → [first run] unzip 2 asset → copy DB → tulis __android_boot.js → startNode({"node", bootJs}) → poll http://127.0.0.1:8080/ (maks 90s). Unity init berjalan paralel.
 
 Rencana rilis: sign (uber-apk-signer v1+v2+v3) → GitHub Release `NinjaSaga-Standalone-v0.1` di repo. User uji di HP: install bersih, buka, lihat log/logcat tag NSOBoot bila perlu, laporkan: splash → login → pilih karakter → masuk dunia.
+
+## STATUS: BUILD v0.1 SELESAI & DIRILIS (2027-01-01)
+
+- APK final: `NinjaSaga-Local-Standalone-v0.1.apk` (1,24 GB, 427 entries) — zipalign ✓, signature v2+v3 ✓
+- Keystore proyek: `work/build/nso-release.keystore` (alias `nso`, pass `NinjaSagaLocal2027` — untuk SEMUA build mendatang supaya update bisa install tanpa uninstall)
+- Rilis: https://github.com/anztdree/Ninja-Saga-Unity/releases/tag/v0.1-standalone (release ID 505952508, prerelease)
+- Verifikasi konten APK: classes.dex (injeksi boot) ✓, classes2.dex (NSOBoot+NodeBridge) ✓, nso_files.zip 1,29GB ✓, nso_offline.zip 21MB ✓, libnode+libnodebridge 2 ABI ✓, metadata patch `http://127.0.0.1:8080//` ✓
+- Toolchain build: apktool 3.0.3, uber-apk-signer 1.3.0, d8 (build-tools r34), ECJ 3.47.0 (Huawei mirror; repo1 kena 429), android.jar platform-34-ext7
+
+## Checklist uji user (v0.1)
+1. Install APK (izinkan sumber tidak dikenal)
+2. Buka app — first run ekstraksi ±1-3 menit (abaikan terlihat diam)
+3. Cek: layar login muncul? login jalan? karakter bisa dibuat? masuk dunia? battle jalan?
+4. Jika gagal: `adb logcat -s NSOBoot` (atau logcat umum) → kirim hasilnya
