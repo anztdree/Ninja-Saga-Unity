@@ -135,3 +135,14 @@ User: pack 1,3GB itu yang berat → diekstrak manual saja; APK siapkan tempatnya
 - Server seed tetap otomatis (21MB). `nso_files.zip` tetap disediakan sebagai asset release (identik zip Unity Assets user).
 - Rilis: https://github.com/anztdree/Ninja-Saga-Unity/releases/tag/v0.3-standalone (ID 505992677), asset: APK 136MB + nso_files.zip 1,3GB.
 - Struktur final & cara isi pack: lihat release notes + BACA-SAYA.txt di device.
+
+## v1.0.0 — PONDASI (2027-01-01)
+
+Laporan v0.3: force close. Perbaikan (arah user: website log, export file, port 8000, versi paten 1.0.0):
+- **Node proses terpisah**: NSOService (manifest android:process=":node") — crash server tidak FC-kan game; START_STICKY
+- **Mini Log Website port 8001** (murni Java, hidup walau Node mati): status + view + EXPORT file (browser simpan)
+- **Port 8000**: metadata patch 8080→8000 (sama panjang), boot.js NSO_HTTP_PORT=8000, boot.json override
+- **Version 1.0.0** (apktool.yml versionCode 2/versionName 1.0.0 — versi disimpan di yml bukan manifest; tanpa kutip!)
+- Crash handler Java → files/crash.log; boot.log di server/boot.log sejak baris pertama
+- APK 136MB, keystore proyek sama. Rilis: releases/tag/v1.0.0-pondasi (ID 506026081)
+- Jika FC berulang: minta isi http://127.0.0.1:8001/ + boot.log + crash.log → tahap persis sebelum mati terlihat
