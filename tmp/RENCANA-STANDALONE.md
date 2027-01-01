@@ -153,3 +153,7 @@ v1.0.0 masih FC. Diagnosa objektif: manifest/DEX/arsc-storage OK, TAPI aapt2 dum
 - **Strategi baru (scripts/build_v101.py)**: zip-surgeon dari APK ASLI — arsc/res/byte asli tak disentuh; hanya replace manifest (rebuild apktool, verifikasi aapt xmltree), classes.dex (injeksi), metadata, + tambah classes2/nso_offline/libnode.
 - Rilis 3 level tes: (0) APK asli → (1) client-only 80MB (patch endpoint saja) → (2) full 136MB.
 - Kunci diagnosa user: TIMING FC (sebelum/saat/sesudah logo Unity), folder server/ terbentuk?, boot.log.
+
+## ROOT CAUSE FC: META-INF/services HILANG (2027-01-01) — FIXED
+
+FC saat klik pertama + Android/data kosong = crash sebelum Activity.onCreate. CRC diff entry-per-entry: 29 entri META-INF hilang dari semua build — termasuk META-INF/services/kotlinx.coroutines.{internal.MainDispatcherFactory,CoroutineExceptionHandler} → ServiceLoader korutina gagal → Dispatchers.Main tidak ada → crash saat init app. FIX: build_v101.py buang HANYA file signature (MANIFEST.MF/*.SF/*.RSA/DSA/EC); META-INF/services + version files dipertahankan. APK v1.0.1 di release sudah ditimpa dgn versi fixed (client-only 80MB + full 136MB). Verifikasi: hilang tinggal 3 file signature, CRC beda tepat 4.
