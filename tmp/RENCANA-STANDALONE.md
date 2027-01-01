@@ -101,3 +101,28 @@ Rencana rilis: sign (uber-apk-signer v1+v2+v3) → GitHub Release `NinjaSaga-Sta
 2. Buka app — first run ekstraksi ±1-3 menit (abaikan terlihat diam)
 3. Cek: layar login muncul? login jalan? karakter bisa dibuat? masuk dunia? battle jalan?
 4. Jika gagal: `adb logcat -s NSOBoot` (atau logcat umum) → kirim hasilnya
+
+## v0.2 — ARSITEKTUR SERVER TERBUKA (2027-01-01, feedback user)
+
+Masalah v0.1: server terkunci di APK → bug = rebuild + download 1,2GB. 
+Solusi (arah user): **server root di Android/data/com.ninja.local/server/** — bisa dibuka/diedit langsung dari file manager (device user: Android/data terbuka).
+
+Layout v0.2 di device:
+```
+Android/data/com.ninja.local/server/        ← NSO_ROOT (user-editable!)
+├── offline/server/     kode server JS     ← fix bug tanpa rebuild APK
+├── offline/data/       DB sumber (seed)
+├── data/               DB aktif + settings.json
+├── files/              pack konten (bisa ditambal asset dari server asli)
+├── boot.json           config opsional {http_port, client, env{...}}
+├── boot.log            log boot agent (baca langsung)
+├── logs/server.log     console.log server di-tee ke file
+├── .seed_offline.ok / .seed_files.ok   marker seed (skip kalau ada → edit user aman)
+└── .RESET              buat file ini → boot berikutnya re-seed paksa
+```
+
+Perubahan v0.2:
+- NSOBoot v2: seed-once + never-overwrite (per-zip marker), .RESET, boot.json config, boot.log, fallback otomatis ke files/server bila Android/data/<pkg>/server tidak writable.
+- index.js: console.log/warn/error di-tee ke logs/server.log (user baca runtime error tanpa PC).
+- classes2.dex 9,4KB (compile ECJ → d8), sama keystore proyek → update OTA-friendly.
+- Sisanya (metadata patch, smali injection, manifest, pack zip) tidak berubah.
