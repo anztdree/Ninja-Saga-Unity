@@ -165,3 +165,7 @@ Sesuai arahan user ("dari pondasi", "server dulu baru client"), server local kin
 - Boot path resmi: SystemLogin.* (bukan CharacterService utk list/data). Dispatcher: token_map.json + METHOD_ALIASES + readable names.
 - Harness: scripts/amf0_test.py (mirror codec SabreAMF server; envelope + AMF0 encode/decode) — reusable utk uji ~90 service lainnya.
 - Implikasi: client APK hanya perlu sampai ke endpoint; sisanya terbukti dijawab server. APK v1.0.1-full (fixed META-INF/services) tinggal uji device.
+
+## v1.0.2 — DEX ASLI 100% (2027-01-01)
+
+v1.0.1 masih FC saat klik (Android/data kosong). Bytecode injeksi dicek: SAH. Maka risiko dex round-trip dieliminasi total: apktool d --no-src (classes.dex byte-identical, diverifikasi hash), TANPA injeksi smali; hook = NSOApp (Application, manifest android:name) + guard proses; classes2.dex 9 class; manifest (NSOApp/service :node/cleartext/1.0.0); zip-surgeon (arsc/res asli); META-INF/services fix dipertahankan. Verifikasi aapt + hash semua ✓. Rilis: v1.0.2-aman (506202589). Prioritas sesuai user: mesin/runtime/tools dulu, gameplay service belakangan (server editable on-device + harness amf0_test.py).
