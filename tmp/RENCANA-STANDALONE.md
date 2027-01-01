@@ -126,3 +126,12 @@ Perubahan v0.2:
 - index.js: console.log/warn/error di-tee ke logs/server.log (user baca runtime error tanpa PC).
 - classes2.dex 9,4KB (compile ECJ → d8), sama keystore proyek → update OTA-friendly.
 - Sisanya (metadata patch, smali injection, manifest, pack zip) tidak berubah.
+
+## v0.3 — APK RINGAN 136MB + PACK MANUAL (2027-01-01, arah user)
+
+User: pack 1,3GB itu yang berat → diekstrak manual saja; APK siapkan tempatnya; perjelas struktur.
+- Pack DIKELUARKAN dari APK → APK v0.3 = **136MB** (10x lebih kecil dari v0.2!)
+- NSOBoot v3: buat `server/files/` + tulis `server/BACA-SAYA.txt` + peringatan boot.log bila pack kosong + **auto-patch** `files/il2cpp/Metadata/global-metadata.dat` (byte-replace sama panjang ws.ninjasage.id → 127.0.0.1:8080//) sehingga zip Drive asli user pun langsung cocok.
+- Server seed tetap otomatis (21MB). `nso_files.zip` tetap disediakan sebagai asset release (identik zip Unity Assets user).
+- Rilis: https://github.com/anztdree/Ninja-Saga-Unity/releases/tag/v0.3-standalone (ID 505992677), asset: APK 136MB + nso_files.zip 1,3GB.
+- Struktur final & cara isi pack: lihat release notes + BACA-SAYA.txt di device.
