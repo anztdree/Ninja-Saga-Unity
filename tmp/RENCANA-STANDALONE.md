@@ -157,3 +157,11 @@ v1.0.0 masih FC. Diagnosa objektif: manifest/DEX/arsc-storage OK, TAPI aapt2 dum
 ## ROOT CAUSE FC: META-INF/services HILANG (2027-01-01) — FIXED
 
 FC saat klik pertama + Android/data kosong = crash sebelum Activity.onCreate. CRC diff entry-per-entry: 29 entri META-INF hilang dari semua build — termasuk META-INF/services/kotlinx.coroutines.{internal.MainDispatcherFactory,CoroutineExceptionHandler} → ServiceLoader korutina gagal → Dispatchers.Main tidak ada → crash saat init app. FIX: build_v101.py buang HANYA file signature (MANIFEST.MF/*.SF/*.RSA/DSA/EC); META-INF/services + version files dipertahankan. APK v1.0.1 di release sudah ditimpa dgn versi fixed (client-only 80MB + full 136MB). Verifikasi: hilang tinggal 3 file signature, CRC beda tepat 4.
+
+## PONDASI TERBUKTI (2027-01-01) — uji server dgn Python AMF0 client
+
+Sesuai arahan user ("dari pondasi", "server dulu baru client"), server local kini TERBUKTI menangani seluruh alur boot client tanpa device:
+- registerUser ✓ → checkVersion ✓ (key+iv) → loginUser ✓ (AES-128-CBC password: key=ASCII __, iv=PKCS5pad(str(_),16), b64; status1 + uid + sessionkey) → getAllCharacters ✓ → characterRegister ✓ (char_id 2942 "TesterNinja") → getCharacterData ✓ (character_data lengkap)
+- Boot path resmi: SystemLogin.* (bukan CharacterService utk list/data). Dispatcher: token_map.json + METHOD_ALIASES + readable names.
+- Harness: scripts/amf0_test.py (mirror codec SabreAMF server; envelope + AMF0 encode/decode) — reusable utk uji ~90 service lainnya.
+- Implikasi: client APK hanya perlu sampai ke endpoint; sisanya terbukti dijawab server. APK v1.0.1-full (fixed META-INF/services) tinggal uji device.
