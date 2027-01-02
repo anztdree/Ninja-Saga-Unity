@@ -174,3 +174,7 @@ v1.0.1 masih FC saat klik (Android/data kosong). Bytecode injeksi dicek: SAH. Ma
 
 User: v1.0.2 TIDAK FC (mesin hidup ✓) tapi masih online. Grep byte-level: 'ninjasage.id' cuma 1x di metadata (socket sekunder). **Host API = literal "ninjasigma.com" (14 char)**. FIX: → "127.0.0.1:8000" (sama panjang) di 22 titik (APK + pack) + NSOService patchPackMetadata 4 pola saat boot. Build ulang via zip-surgeon (dex+arsc asli, META-INF/services ✓), asset release DITIMPA (1 APK, nama NinjaSaga-Local-1.0.0.apk, versi selalu 1.0.0 per aturan user). Bonus temuan: kredensial PlayTest bawaan client (unitytest/unitytest123).
 DIAGNOSTIK YANG DIMINTA DARI USER: export http://127.0.0.1:8001/ (status server HIDUP/MATI + boot.log + server.log) — konfirmasi apakah node start di device (fallback ke server asli = gejala server mati).
+
+## FIX FATAL: zip offline/ prefix + log perbaikan (2027-01-02)
+
+boot.log device user: bootNode GAGAL ENOENT __android_boot.js → server Node TIDAK PERNAH start sejak v0.1! Penyebab: nso_offline.zip tanpa prefix offline/. FIX: zip 391 entries dgn offline/ prefix; NSOService log jelas (SEED SELESAI: N file, Server root: path, validasi index.js dgn return early); MiniLogServer 1 halaman gabungan + export tunggal. APK ditimpa di release (1 jenis, versi 1.0.0). client fallback online = gejala server mati.
