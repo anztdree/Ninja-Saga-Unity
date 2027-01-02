@@ -182,3 +182,7 @@ boot.log device user: bootNode GAGAL ENOENT __android_boot.js → server Node TI
 ## SERVER HIDUP DI DEVICE + HTTP/HTTPS SNIFFING (2027-01-02)
 
 boot.log user: SEED SELESAI 322 file, index.js OK, node start, SERVER SIAP 8s, website 8001 hidup → MESIN JALAN. Client masih online (download dari produksi) → 2 penyebab dijawab: (1) zip prefix (sudah fix sebelumnya), (2) skema https → port 8000 kini sniff protokol (0x16=TLS→httpsServer self-signed; else http) — sandbox: http 200, https 200, AMF OK. Index.js butuh tls/{key,cert}.pem (seeded). Release asset ditimpa (1 APK 1.0.0). Minta user: buka app → tunggu → coba login → export log.
+
+## 2 FIX dari log device (2027-01-02, sesi 6)
+
+User tes konektivitas (pack sengaja belum diekstrak): server HIDUP, client masih ke produksi, server.log kosong AMF. FIX: (1) LOCAL_CDN hardcoded 8080 → dinamis (cdn field checkVersion kini benar); (2) request logging lengkap [http] di index.js. APK ditimpa di release. PENTING: export log SETELAH login attempt — logs/server.log kini mencatat SEMUA request. Jika nol request = URL produksi dari sumber tersembunyi (langkah: RE lebih dalam ke NinjaApi/JsonHttp alur URL).
