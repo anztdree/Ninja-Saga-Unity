@@ -178,3 +178,7 @@ DIAGNOSTIK YANG DIMINTA DARI USER: export http://127.0.0.1:8001/ (status server 
 ## FIX FATAL: zip offline/ prefix + log perbaikan (2027-01-02)
 
 boot.log device user: bootNode GAGAL ENOENT __android_boot.js → server Node TIDAK PERNAH start sejak v0.1! Penyebab: nso_offline.zip tanpa prefix offline/. FIX: zip 391 entries dgn offline/ prefix; NSOService log jelas (SEED SELESAI: N file, Server root: path, validasi index.js dgn return early); MiniLogServer 1 halaman gabungan + export tunggal. APK ditimpa di release (1 jenis, versi 1.0.0). client fallback online = gejala server mati.
+
+## SERVER HIDUP DI DEVICE + HTTP/HTTPS SNIFFING (2027-01-02)
+
+boot.log user: SEED SELESAI 322 file, index.js OK, node start, SERVER SIAP 8s, website 8001 hidup → MESIN JALAN. Client masih online (download dari produksi) → 2 penyebab dijawab: (1) zip prefix (sudah fix sebelumnya), (2) skema https → port 8000 kini sniff protokol (0x16=TLS→httpsServer self-signed; else http) — sandbox: http 200, https 200, AMF OK. Index.js butuh tls/{key,cert}.pem (seeded). Release asset ditimpa (1 APK 1.0.0). Minta user: buka app → tunggu → coba login → export log.
