@@ -169,3 +169,8 @@ Sesuai arahan user ("dari pondasi", "server dulu baru client"), server local kin
 ## v1.0.2 — DEX ASLI 100% (2027-01-01)
 
 v1.0.1 masih FC saat klik (Android/data kosong). Bytecode injeksi dicek: SAH. Maka risiko dex round-trip dieliminasi total: apktool d --no-src (classes.dex byte-identical, diverifikasi hash), TANPA injeksi smali; hook = NSOApp (Application, manifest android:name) + guard proses; classes2.dex 9 class; manifest (NSOApp/service :node/cleartext/1.0.0); zip-surgeon (arsc/res asli); META-INF/services fix dipertahankan. Verifikasi aapt + hash semua ✓. Rilis: v1.0.2-aman (506202589). Prioritas sesuai user: mesin/runtime/tools dulu, gameplay service belakangan (server editable on-device + harness amf0_test.py).
+
+## v1.0.2-FIXED: host API sebenarnya = ninjasigma.com (2027-01-02)
+
+User: v1.0.2 TIDAK FC (mesin hidup ✓) tapi masih online. Grep byte-level: 'ninjasage.id' cuma 1x di metadata (socket sekunder). **Host API = literal "ninjasigma.com" (14 char)**. FIX: → "127.0.0.1:8000" (sama panjang) di 22 titik (APK + pack) + NSOService patchPackMetadata 4 pola saat boot. Build ulang via zip-surgeon (dex+arsc asli, META-INF/services ✓), asset release DITIMPA (1 APK, nama NinjaSaga-Local-1.0.0.apk, versi selalu 1.0.0 per aturan user). Bonus temuan: kredensial PlayTest bawaan client (unitytest/unitytest123).
+DIAGNOSTIK YANG DIMINTA DARI USER: export http://127.0.0.1:8001/ (status server HIDUP/MATI + boot.log + server.log) — konfirmasi apakah node start di device (fallback ke server asli = gejala server mati).
